@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sala {{ room_code }} — WatchParty</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js" crossorigin="anonymous"></script>
+</head>
+<body class="page-room" data-room-code="{{ room_code }}">
+  <header class="room-header">
+    <div class="room-header-left">
+      <a href="/" class="brand-mini" title="Volver al inicio">
+        <div class="brand-logo brand-logo-sm">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <polygon points="6 4 20 12 6 20 6 4"></polygon>
+          </svg>
+        </div>
+      </a>
+      <div class="room-title-group">
+        <div class="room-title-row">
+          <h1 id="room-name-title">Sala {{ room_code }}</h1>
+          <span id="room-code-badge" class="code-badge">{{ room_code }}</span>
+          <span id="role-badge" class="role-badge role-guest">Conectando...</span>
+        </div>
+        <div class="room-status-row">
+          <span id="conn-indicator" class="status-dot status-offline"></span>
+          <span id="conn-text" class="conn-text">Conectando al servidor...</span>
+          <span class="sep">·</span>
+          <span id="stream-status-pill" class="stream-pill stream-pill-idle">Sin transmisión</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="room-header-actions">
+      <button id="copy-invite-btn" class="btn btn-outline btn-sm">
+        Copiar invitación
+      </button>
+      <button id="leave-room-btn" class="btn btn-danger-ghost btn-sm">
+        Salir
+      </button>
+    </div>
+  </header>
+
+  <main class="room-workspace">
+    <!-- Columna Principal: Video + Controles -->
+    <section class="stage-column">
+      <!-- Barra de controles del Anfitrión -->
+      <div id="host-controls-bar" class="host-controls hidden">
+        <div class="mode-switcher" role="group" aria-label="Modo de reproducción">
+          <button id="mode-stream-btn" class="mode-btn active" type="button">
+            Compartir navegador (Universal)
+          </button>
+          <button id="mode-sync-btn" class="mode-btn" type="button">
+            Reproductor sincronizado (YouTube / MP4)
+          </button>
+        </div>
+
+        <div class="host-action-buttons">
+          <button id="open-share-modal-btn" class="btn btn-primary btn-sm" type="button">
+            Compartir video
+          </button>
+          <button id="stop-share-btn" class="btn btn-danger btn-sm hidden" type="button">
+            Dejar de compartir
+          </button>
+        </div>
+      </div>
+
+      <!-- Panel de URL para Modo 2 (Reproductor Sincronizado) -->
+      <div id="sync-url-panel" class="sync-url-panel hidden">
+        <div class="sync-input-row">
+          <input id="sync-url-input" type="url" placeholder="Pega enlace de YouTube o URL directa (.mp4 / .webm)..." />
+          <button id="sync-load-btn" class="btn btn-primary btn-sm" type="button">Cargar</button>
+        </div>
+        <div class="sync-playback-bar">
+          <button id="sync-seek-back-btn" class="btn btn-outline btn-xs" type="button">-10s</button>
+          <button id="sync-play-btn" class="btn btn-outline btn-xs" type="button">Reproducir</button>
+          <button id="sync-pause-btn" class="btn btn-outline btn-xs" type="button">Pausar</button>
+          <button id="sync-seek-fwd-btn" class="btn btn-outline btn-xs" type="button">+10s</button>
+        </div>
+        <p id="sync-detect-hint" class="sync-hint hidden"></p>
+      </div>
+
+      <!-- Escenario Modo 1: Browser Streaming WebRTC -->
+      <div id="stream-stage" class="video-stage">
+        <video id="stream-video" class="stage-video hidden" autoplay playsinline controls></video>
+        <button id="unmute-overlay-btn" class="overlay-action-btn hidden" type="button">
+          Activar audio de la transmisión
+        </button>
+
+        <div id="stream-placeholder" class="stage-placeholder">
+          <div class="placeholder-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="2" y="4" width="20" height="14" rx="2" />
+              <path d="M8 21h8M12 18v3" />
+            </svg>
+          </div>
+          <h3>Listo para ver juntos</h3>
+          <p>
+            El anfitrión puede pulsar <strong>Compartir video</strong> para transmitir cualquier pestaña o pantalla del navegador en tiempo real, o cambiar al modo de YouTube / MP4 sincronizado.
+          </p>
+        </div>
+      </div>
+
+      <!-- Escenario Modo 2: Reproductor Sincronizado -->
+      <div id="sync-stage" class="video-stage hidden">
+        <div id="yt-player-container" class="stage-yt hidden"></div>
+        <video id="html5-sync-video" class="stage-video hidden" playsinline></video>
+        <button id="autoplay-overlay-btn" class="overlay-action-btn hidden" type="button">
+          Pulsa para sincronizar reproducción
+        </button>
+        <div id="sync-empty" class="stage-placeholder">
+          <h3>Reproductor Sincronizado</h3>
+          <p>El anfitrión puede cargar un enlace de YouTube o un video directo (.mp4) arriba.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Barra Lateral: Voz, Chat y Participantes -->
+    <aside class="sidebar-column">
+      <div class="voice-bar">
+        <div class="voice-bar-info">
+          <span class="voice-dot" id="voice-status-dot"></span>
+          <span id="voice-status-text" class="voice-status-text">Chat de voz</span>
+        </div>
+        <div class="voice-bar-actions">
+          <button id="voice-join-btn" class="btn btn-outline btn-xs" type="button">Unirse a voz</button>
+          <button id="voice-mute-btn" class="btn btn-outline btn-xs hidden" type="button">Silenciar</button>
+          <button id="voice-leave-btn" class="btn btn-danger-ghost btn-xs hidden" type="button">Salir voz</button>
+          <button id="voice-resume-btn" class="btn btn-primary btn-xs hidden" type="button">Activar audio</button>
+        </div>
+        <div id="voice-audio-container" class="hidden"></div>
+      </div>
+
+      <div class="sidebar-tabs">
+        <button id="tab-chat-btn" class="sidebar-tab active" type="button">
+          Chat <span id="chat-unread-badge" class="unread-badge hidden">0</span>
+        </button>
+        <button id="tab-people-btn" class="sidebar-tab" type="button">
+          Participantes (<span id="participants-count">0</span>)
+        </button>
+      </div>
+
+      <div id="chat-panel" class="sidebar-panel chat-panel">
+        <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
+        <form id="chat-form" class="chat-form">
+          <input id="chat-input" type="text" maxlength="500" placeholder="Escribe un mensaje..." autocomplete="off" />
+          <button type="submit" class="btn btn-primary btn-sm">Enviar</button>
+        </form>
+      </div>
+
+      <div id="people-panel" class="sidebar-panel people-panel hidden">
+        <ul id="participants-list" class="participants-list"></ul>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Modal instrucciones antes de invocar getDisplayMedia -->
+  <div id="share-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3>Compartir video desde tu navegador</h3>
+      <p class="modal-desc">
+        Se abrirá el selector nativo de tu navegador. Para la mejor calidad de imagen y sonido:
+      </p>
+      <ul class="modal-tips">
+        <li><strong>Para páginas web o streaming:</strong> elige la opción <strong>Pestaña de Chrome / Edge</strong> y marca la casilla <strong>"Compartir audio de la pestaña"</strong>.</li>
+        <li><strong>Control de reproducción:</strong> pausa, adelanta o cambia el video directamente desde la pestaña original.</li>
+        <li><strong>Nota DRM:</strong> plataformas con protección DRM estricta pueden mostrar pantalla negra por seguridad del navegador.</li>
+      </ul>
+      <div class="modal-actions">
+        <button id="close-share-modal-btn" class="btn btn-outline btn-sm" type="button">Cancelar</button>
+        <button id="confirm-start-share-btn" class="btn btn-primary btn-sm" type="button">Elegir pestaña o pantalla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de nombre si entra directo por enlace -->
+  <div id="join-name-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3>Entrar a la sala {{ room_code }}</h3>
+      <p class="modal-desc">Elige cómo te verán los demás participantes.</p>
+      <form id="join-name-form">
+        <div class="form-group">
+          <label for="join-name-input">Tu nombre</label>
+          <input id="join-name-input" type="text" maxlength="24" placeholder="Ej. Laura" required />
+        </div>
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary btn-full">Unirse ahora</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="/static/js/room.js"></script>
+</body>
+</html>

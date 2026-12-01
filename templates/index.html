@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WatchParty — Ve videos juntos en tiempo real</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body class="page-home">
+  <div class="ambient-glow ambient-glow-1"></div>
+  <div class="ambient-glow ambient-glow-2"></div>
+
+  <header class="top-nav">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <polygon points="6 4 20 12 6 20 6 4"></polygon>
+        </svg>
+      </div>
+      <span class="brand-name">WatchParty</span>
+      <span class="brand-pill">Live P2P</span>
+    </div>
+    <div class="nav-meta">
+      <span class="badge-subtle">WebRTC + Sync Híbrido</span>
+    </div>
+  </header>
+
+  <main class="home-container">
+    <section class="hero-section">
+      <div class="hero-eyebrow">Salas privadas · Tiempo real · Sin registros</div>
+      <h1 class="hero-title">
+        Miren cualquier video <span class="gradient-text">juntos a distancia</span>
+      </h1>
+      <p class="hero-subtitle">
+        Comparte cualquier pestaña o pantalla de tu navegador con audio y video en tiempo real mediante WebRTC, o sincroniza enlaces de YouTube y MP4 al instante.
+      </p>
+
+      <div class="home-cards-grid">
+        <!-- Tarjeta Crear Sala -->
+        <div class="glass-card card-create">
+          <div class="card-header">
+            <span class="card-icon card-icon-violet">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+            </span>
+            <div>
+              <h2>Crear sala privada</h2>
+              <p>Invita con un enlace único en segundos</p>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="username-input">Tu nombre en la sala</label>
+            <input id="username-input" type="text" maxlength="24" placeholder="Ej. Felipe" autocomplete="off" />
+          </div>
+
+          <div class="form-group">
+            <label for="room-name-input">Nombre de la sala (opcional)</label>
+            <input id="room-name-input" type="text" maxlength="40" placeholder="Ej. Noche de cine" autocomplete="off" />
+          </div>
+
+          <button id="create-room-btn" class="btn btn-primary btn-full">
+            Crear sala privada
+          </button>
+        </div>
+
+        <!-- Tarjeta Unirse -->
+        <div class="glass-card card-join">
+          <div class="card-header">
+            <span class="card-icon card-icon-cyan">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M13.8 12H3" />
+              </svg>
+            </span>
+            <div>
+              <h2>Unirse a una sala</h2>
+              <p>Ingresa el código o pega el enlace recibido</p>
+            </div>
+          </div>
+
+          <form id="join-room-form" class="join-form">
+            <div class="form-group">
+              <label for="join-code-input">Código o enlace de sala</label>
+              <input id="join-code-input" type="text" placeholder="Ej. A7K9M2PQ" autocomplete="off" required />
+            </div>
+            <button id="join-room-btn" type="submit" class="btn btn-secondary btn-full">
+              Entrar a la sala
+            </button>
+          </form>
+
+          <div class="feature-list">
+            <div class="feature-item">
+              <span class="feature-dot"></span>
+              <span>Transmisión directa P2P de baja latencia</span>
+            </div>
+            <div class="feature-item">
+              <span class="feature-dot"></span>
+              <span>Chat en vivo y lista de conectados</span>
+            </div>
+            <div class="feature-item">
+              <span class="feature-dot"></span>
+              <span>Compatible con Chrome y Edge en escritorio</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/static/js/home.js"></script>
+</body>
+</html>
