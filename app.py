@@ -27,15 +27,7 @@ def create_app(async_mode: str | None = None) -> tuple[Flask, SocketIO, RoomMana
 
     CORS(app, resources={r"/api/*": {"origins": Config.CORS_ORIGINS}})
 
-    mode = async_mode
-    if mode is None:
-        # En tests o si eventlet no se desea forzar, permitir override;
-        # en producción/local usamos eventlet si está disponible.
-        try:
-            import eventlet  # noqa: F401
-            mode = "eventlet"
-        except ImportError:
-            mode = "threading"
+    mode = async_mode or os.environ.get("SOCKETIO_ASYNC_MODE", "threading")
 
     socketio = SocketIO(
         app,
